@@ -104,6 +104,11 @@ Stream<AuthState> authState(Ref ref) async* {
 Stream<List<Series>> shelf(Ref ref) =>
     ref.watch(databaseProvider).seriesDao.watchShelf();
 
+/// 每本书听了多少（0–1），键是书的 id。
+@riverpod
+Stream<Map<String, double>> shelfProgress(Ref ref) =>
+    ref.watch(databaseProvider).seriesDao.watchProgress();
+
 @riverpod
 Stream<Series?> series(Ref ref, String seriesId) =>
     ref.watch(databaseProvider).seriesDao.watchSeries(seriesId);

@@ -1,7 +1,7 @@
 ## 1. 基础
 
-- [ ] 1.1 进度与剩余时间的纯函数，`Series.progress` 改口径
-- [ ] 1.2 `SeriesDao.watchProgress` 与 provider
+- [x] 1.1 进度与剩余时间的纯函数，`Series.progress` 改口径
+- [x] 1.2 `SeriesDao.watchProgress` 与 provider
 - [ ] 1.3 封面取色与对比度推导
 - [ ] 1.4 中性主题与 `BookTheme`
 

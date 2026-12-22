@@ -26,6 +26,32 @@ class SeriesDao extends DatabaseAccessor<AppDatabase> with _$SeriesDaoMixin {
   Stream<List<Series>> watchShelf() =>
       _shelfQuery().watch().map((rows) => rows.map(_toSeries).toList());
 
+  /// 每本书听了多少（0–1），按章节体量计：听完的章节 + 当前章内的位置。
+  ///
+  /// 用大小而不用时长：时长要章节加载过才有，大小认领时就有。当前章时长未知时
+  /// 章内部分按 0 算。没有章节（或大小全为 0）的书不在结果里。
+  Stream<Map<String, double>> watchProgress() => customSelect(
+        '''
+SELECT b.id AS id, b.finished AS finished, SUM(c.size) AS total,
+  SUM(CASE
+    WHEN c.order_index < b.current_chapter_index THEN c.size
+    WHEN c.order_index = b.current_chapter_index AND c.duration_ms > 0
+      THEN c.size * MIN(1.0, b.current_position_ms * 1.0 / c.duration_ms)
+    ELSE 0 END) AS heard
+FROM books b JOIN chapters c ON c.book_id = b.id
+WHERE b.deleted = 0
+GROUP BY b.id''',
+        readsFrom: {books, chapters},
+      ).watch().map(
+            (rows) => {
+              for (final r in rows)
+                if (r.read<int>('total') > 0)
+                  r.read<String>('id'): r.read<bool>('finished')
+                      ? 1.0
+                      : r.read<double>('heard') / r.read<int>('total'),
+            },
+          );
+
   Future<Series?> seriesById(String id) async {
     final row =
         await (select(books)..where((b) => b.id.equals(id))).getSingleOrNull();

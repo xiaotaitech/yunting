@@ -121,10 +121,13 @@ abstract class Series with _$Series {
 
   Duration get position => Duration(milliseconds: currentPositionMs);
 
-  /// 全合集维度的进度，书架卡片与续听卡片同一口径。
-  double get progress => episodeCount == 0
-      ? 0.0
-      : ((currentEpisodeIndex + 1) / episodeCount).clamp(0.0, 1.0);
+  /// 按章数粗算的进度：听完几章 ÷ 总章数，正在听的这章不算听完。
+  /// 书架用更准的按体量口径（SeriesDao.watchProgress），这里是没有体量信息时的兜底。
+  double get progress {
+    if (finished) return 1;
+    if (episodeCount == 0) return 0;
+    return (currentEpisodeIndex / episodeCount).clamp(0.0, 1.0);
+  }
 }
 
 /// 音频标签解析结果。全部字段都是尽力而为，缺失是常态。
