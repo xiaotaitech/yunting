@@ -10,11 +10,15 @@ import 'package:yun_audiobook/domain/continue_listening.dart';
 import 'package:yun_audiobook/domain/entities.dart';
 import 'package:yun_audiobook/features/common/error_text.dart';
 import 'package:yun_audiobook/features/common/format.dart';
+import 'package:yun_audiobook/features/common/widgets/book_theme.dart';
 import 'package:yun_audiobook/features/common/widgets/series_cover.dart';
 import 'package:yun_audiobook/features/player/playback_controller.dart';
 import 'package:yun_audiobook/features/shelf/widgets/resume_action.dart';
 import 'package:yun_audiobook/l10n/l10n.dart';
 import 'package:yun_audiobook/playback/playback_session.dart';
+
+/// 播放条的小封面与播放页的大封面共用，打开播放页时封面飞过去。
+const nowPlayingCoverTag = 'now-playing-cover';
 
 /// 底部迷你播放条：任何页面都能一眼看到在听什么、并快速控制。
 ///
@@ -172,10 +176,13 @@ class _Bar extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BookTheme(series: series, child: Builder(builder: _content));
+
+  Widget _content(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: theme.colorScheme.surfaceContainerHigh,
+      color: theme.colorScheme.surface,
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -186,16 +193,18 @@ class _Bar extends StatelessWidget {
             // 底部安全区放在条子里面，手势条下方也是播放条的底色
             SafeArea(
               top: false,
-              minimum: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+              minimum: const EdgeInsets.fromLTRB(16, 8, 6, 8),
               child: Row(
                 children: [
-                  SeriesCover(
-                    title: series.title,
-                    coverFsId: series.coverFsId,
-                    localPath: series.coverLocalPath,
-                    width: 40,
-                    height: 40,
-                    radius: 6,
+                  Hero(
+                    tag: nowPlayingCoverTag,
+                    child: SeriesCover(
+                      title: series.title,
+                      coverFsId: series.coverFsId,
+                      localPath: series.coverLocalPath,
+                      width: 44,
+                      height: 44,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -207,7 +216,8 @@ class _Bar extends StatelessWidget {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium,
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         Text(
                           subtitle,

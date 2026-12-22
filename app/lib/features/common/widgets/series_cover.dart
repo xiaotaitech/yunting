@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -7,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yun_audiobook/app/providers.dart';
 import 'package:yun_audiobook/core/logging.dart';
+import 'package:yun_audiobook/features/common/book_tone.dart';
+import 'package:yun_audiobook/features/common/widgets/cover_jacket.dart';
 
 part 'series_cover.g.dart';
 
@@ -37,15 +38,39 @@ Future<Uint8List?> coverBytes(Ref ref, String fsId) async {
   }
 }
 
-/// 合集封面。
+/// 这本书的主色与封面比例，界面按它染色（见 BookTheme）。
+/// 没有封面、取不到或图片损坏时，用排版书封的底色。
+@Riverpod(keepAlive: true)
+Future<CoverLook> coverLook(
+  Ref ref, {
+  required String title,
+  String? fsId,
+  String? localPath,
+}) async {
+  try {
+    final file = localPath == null ? null : File(localPath);
+    final bytes = file != null && file.existsSync()
+        ? await file.readAsBytes()
+        : fsId == null || fsId.isEmpty
+            ? null
+            : await ref.watch(coverBytesProvider(fsId).future);
+    if (bytes != null) return await readCoverLook(bytes);
+  } on Object catch (e) {
+    Log.d('cover', '取色失败，改用书封底色：$e');
+  }
+  return CoverLook(
+    seed: JacketPalette.of(title).ground,
+    aspectRatio: jacketAspectRatio,
+  );
+}
+
+/// 排版书封与书架格子的宽高比。
+const double jacketAspectRatio = 3 / 4;
+
+/// 合集封面：有图显示图，没有就是排版书封（[CoverJacket]）。
 ///
-/// 网盘目录里有 cover / folder / front 之类的图片时显示真图（`coverFsId`
-/// 在认领时就扫出来存库了，之前一直没人渲染）；取不到时用「书名首字 +
-/// 由书名决定的色相」占位。
-///
-/// 为什么占位不能是统一图标：书架靠封面区分书，一屏十几本全是同一个耳机
-/// 图标，等于没有封面。首字加配色至少保证每本书长得不一样，且同一本书在
-/// 任何设备、任何时候都是同一个颜色（哈希只取决于书名）。
+/// 占位不能是统一图标：书架靠封面区分书，一屏十几本全是同一个图标，
+/// 等于没有封面。
 class SeriesCover extends ConsumerWidget {
   const SeriesCover({
     required this.title,
@@ -54,7 +79,7 @@ class SeriesCover extends ConsumerWidget {
     required this.height,
     this.localPath,
     super.key,
-    this.radius = 10,
+    this.radius = 6,
   });
 
   final String title;
@@ -70,7 +95,7 @@ class SeriesCover extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final fsId = coverFsId;
 
-    Widget child = _Placeholder(title: title, width: width, height: height);
+    Widget child = CoverJacket(title: title, width: width, height: height);
     final local = localPath;
     if (local != null && File(local).existsSync()) {
       child = Image.file(
@@ -80,7 +105,7 @@ class SeriesCover extends ConsumerWidget {
         fit: BoxFit.cover,
         gaplessPlayback: true,
         errorBuilder: (_, __, ___) =>
-            _Placeholder(title: title, width: width, height: height),
+            CoverJacket(title: title, width: width, height: height),
       );
     } else if (fsId != null && fsId.isNotEmpty) {
       // 加载中与失败都落回占位，不放 spinner：封面区域一闪一闪比慢一点更难受
@@ -93,7 +118,7 @@ class SeriesCover extends ConsumerWidget {
           fit: BoxFit.cover,
           gaplessPlayback: true,
           errorBuilder: (_, __, ___) =>
-              _Placeholder(title: title, width: width, height: height),
+              CoverJacket(title: title, width: width, height: height),
         );
       }
     }
@@ -103,64 +128,4 @@ class SeriesCover extends ConsumerWidget {
       child: SizedBox(width: width, height: height, child: child),
     );
   }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({
-    required this.title,
-    required this.width,
-    required this.height,
-  });
-
-  final String title;
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final hue = (_stableHash(title) % 360).toDouble();
-
-    // 饱和度压低、明度拉开，保证首字和底色在两种主题下都够对比。
-    final bg = HSLColor.fromAHSL(1, hue, dark ? 0.30 : 0.38, dark ? 0.26 : 0.84)
-        .toColor();
-    final fg = HSLColor.fromAHSL(1, hue, dark ? 0.50 : 0.55, dark ? 0.84 : 0.30)
-        .toColor();
-
-    return Container(
-      color: bg,
-      alignment: Alignment.center,
-      child: Text(
-        _initialOf(title),
-        style: TextStyle(
-          fontSize: math.min(width, height) * 0.44,
-          fontWeight: FontWeight.w600,
-          color: fg,
-          height: 1,
-        ),
-      ),
-    );
-  }
-}
-
-/// 取书名里第一个「能当字用」的字符。
-///
-/// 直接取 `title[0]` 不行：真实数据里有 `%90的不舒服，呼吸就能解决`
-/// 这种以符号开头的标题，占位上印一个「%」毫无意义。
-String _initialOf(String title) {
-  final match = RegExp('[A-Za-z0-9一-鿿]').firstMatch(title);
-  if (match != null) return match.group(0)!.toUpperCase();
-  final trimmed = title.trim();
-  // runes 而不是 substring(0,1)：别把代理对（emoji 之类）切成半个字符
-  return trimmed.isEmpty ? '书' : String.fromCharCode(trimmed.runes.first);
-}
-
-/// 自己实现哈希而不是用 `String.hashCode`：后者在不同进程里可以不一样，
-/// 那会让同一本书今天蓝、明天绿。这个只取决于字符本身。
-int _stableHash(String s) {
-  var h = 2166136261;
-  for (final unit in s.codeUnits) {
-    h = (h ^ unit) * 16777619 & 0x7fffffff;
-  }
-  return h;
 }

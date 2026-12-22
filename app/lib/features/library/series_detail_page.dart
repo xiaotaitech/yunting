@@ -7,6 +7,7 @@ import 'package:yun_audiobook/app/providers.dart';
 import 'package:yun_audiobook/domain/entities.dart';
 import 'package:yun_audiobook/domain/local_media.dart';
 import 'package:yun_audiobook/features/common/error_text.dart';
+import 'package:yun_audiobook/features/common/widgets/book_theme.dart';
 import 'package:yun_audiobook/features/library/library_controller.dart';
 import 'package:yun_audiobook/features/library/widgets/episode_list.dart';
 import 'package:yun_audiobook/features/library/widgets/reorderable_episodes.dart';
@@ -54,46 +55,59 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailPage> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return Scaffold(
-      appBar: AppBar(
-        title: Text(series.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            tooltip: _reordering ? l.detailReorderDone : l.detailReorder,
-            icon: Icon(_reordering ? Icons.check : Icons.swap_vert),
-            onPressed: () => setState(() => _reordering = !_reordering),
-          ),
-          PopupMenuButton<String>(
-            onSelected: (v) => _onMenu(v, series),
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', child: Text(l.detailMenuEdit)),
-              PopupMenuItem(value: 'cover', child: Text(l.detailMenuCover)),
-              PopupMenuItem(value: 'refresh', child: Text(l.detailMenuRefresh)),
-              const PopupMenuDivider(),
-              CheckedPopupMenuItem(
-                value: 'order:name',
-                checked: series.episodeOrder == EpisodeOrder.name &&
-                    !series.orderEditedByUser,
-                child: Text(l.detailMenuOrderByName),
-              ),
-              CheckedPopupMenuItem(
-                value: 'order:time',
-                checked: series.episodeOrder == EpisodeOrder.time &&
-                    !series.orderEditedByUser,
-                child: Text(l.detailMenuOrderByTime),
-              ),
-              const PopupMenuDivider(),
-              // 纯视频的课程、本机书都没有要离线的内容，下载与清缓存都不出现
-              if (series.kind != SeriesKind.course && !series.isLocal) ...[
-                PopupMenuItem(
-                  value: 'download',
-                  child: Text(l.detailMenuDownload),
+      // 书名就在下面的头部里，标题栏不再重复一遍
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: BookTheme(
+          series: series,
+          child: Builder(
+            builder: (context) => AppBar(
+              actions: [
+                IconButton(
+                  tooltip: _reordering ? l.detailReorderDone : l.detailReorder,
+                  icon: Icon(_reordering ? Icons.check : Icons.swap_vert),
+                  onPressed: () => setState(() => _reordering = !_reordering),
                 ),
-                PopupMenuItem(value: 'clear', child: Text(l.detailMenuClear)),
+                PopupMenuButton<String>(
+                  onSelected: (v) => _onMenu(v, series),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'edit', child: Text(l.detailMenuEdit)),
+                    PopupMenuItem(
+                        value: 'cover', child: Text(l.detailMenuCover)),
+                    PopupMenuItem(
+                        value: 'refresh', child: Text(l.detailMenuRefresh)),
+                    const PopupMenuDivider(),
+                    CheckedPopupMenuItem(
+                      value: 'order:name',
+                      checked: series.episodeOrder == EpisodeOrder.name &&
+                          !series.orderEditedByUser,
+                      child: Text(l.detailMenuOrderByName),
+                    ),
+                    CheckedPopupMenuItem(
+                      value: 'order:time',
+                      checked: series.episodeOrder == EpisodeOrder.time &&
+                          !series.orderEditedByUser,
+                      child: Text(l.detailMenuOrderByTime),
+                    ),
+                    const PopupMenuDivider(),
+                    // 纯视频的课程、本机书都没有要离线的内容，下载与清缓存都不出现
+                    if (series.kind != SeriesKind.course &&
+                        !series.isLocal) ...[
+                      PopupMenuItem(
+                        value: 'download',
+                        child: Text(l.detailMenuDownload),
+                      ),
+                      PopupMenuItem(
+                          value: 'clear', child: Text(l.detailMenuClear)),
+                    ],
+                    PopupMenuItem(
+                        value: 'remove', child: Text(l.detailMenuRemove)),
+                  ],
+                ),
               ],
-              PopupMenuItem(value: 'remove', child: Text(l.detailMenuRemove)),
-            ],
+            ),
           ),
-        ],
+        ),
       ),
       body: episodes.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -102,11 +116,22 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailPage> {
           unawaited(_autoRefreshIfEmpty(series, list));
           return Column(
             children: [
-              SeriesHeader(series: series, episodes: list),
-              if (_refreshing)
-                const LinearProgressIndicator(minHeight: 1)
-              else
-                const Divider(height: 1),
+              BookTheme(
+                series: series,
+                child: Builder(
+                  builder: (context) => Material(
+                    color: Theme.of(context).colorScheme.surface,
+                    child: SeriesHeader(series: series, episodes: list),
+                  ),
+                ),
+              ),
+              // 高度恒定，刷新开始和结束时列表不跳
+              SizedBox(
+                height: 2,
+                child: _refreshing
+                    ? const LinearProgressIndicator(minHeight: 2)
+                    : null,
+              ),
               Expanded(
                 child: _reordering
                     ? ReorderableEpisodes(series: series, episodes: list)

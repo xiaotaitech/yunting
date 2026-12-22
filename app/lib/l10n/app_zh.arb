@@ -152,18 +152,8 @@
     }
   },
   "shelfPendingEpisodes": "章节待解析",
-  "shelfFinished": "已听完 · 共 {count} {unit}",
-  "@shelfFinished": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "shelfNotStarted": "未开始 · 共 {count} {unit}",
+  "shelfFinished": "已听完",
+  "shelfNotStarted": "共 {count} {unit}",
   "@shelfNotStarted": {
     "placeholders": {
       "count": {
@@ -175,6 +165,9 @@
     }
   },
   "shelfSourceMissing": "源文件不可用",
+  "detailStart": "开始收听",
+  "detailContinue": "继续收听",
+  "detailRestart": "从头再听",
   "detailReorder": "手动排序",
   "detailReorderDone": "完成排序",
   "detailMenuEdit": "编辑书籍信息",
@@ -489,6 +482,32 @@
   "updateCheckFailedNetwork": "检查失败：网络错误",
   "playerNothingPlaying": "还没有正在播放的书",
   "playerOffline": "已离线",
+  "playerLeftMinutes": "{kind, select, course{整门} other{全书}}约剩 {m} 分钟",
+  "@playerLeftMinutes": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "playerLeftHours": "{kind, select, course{整门} other{全书}}约剩 {h} 小时 {m} 分",
+  "@playerLeftHours": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "playerLeftSoon": "快听完了",
   "playerSpeedTitle": "播放速度",
   "playerSleepTitle": "睡眠定时",
   "playerSleepLabel": "定时",
@@ -500,7 +519,7 @@
       }
     }
   },
-  "playerSleepMinutes": "{minutes} 分钟后停止",
+  "playerSleepMinutes": "{minutes} 分钟",
   "@playerSleepMinutes": {
     "placeholders": {
       "minutes": {

@@ -8,6 +8,7 @@ import 'package:yun_audiobook/features/common/error_text.dart';
 import 'package:yun_audiobook/features/common/format.dart';
 import 'package:yun_audiobook/features/library/library_controller.dart';
 import 'package:yun_audiobook/features/library/synced_label.dart';
+import 'package:yun_audiobook/features/library/widgets/episode_number.dart';
 import 'package:yun_audiobook/features/player/playback_controller.dart';
 import 'package:yun_audiobook/l10n/l10n.dart';
 
@@ -50,19 +51,21 @@ class _EpisodeListState extends ConsumerState<EpisodeList> {
         final e = episodes[i];
         final isCurrent = i == series.currentEpisodeIndex;
         return ListTile(
-          leading: CircleAvatar(
-            backgroundColor:
-                isCurrent ? scheme.primary : scheme.surfaceContainerHighest,
-            child: Text(
-              '${i + 1}',
-              style: TextStyle(
-                fontSize: 12,
-                color: isCurrent ? scheme.onPrimary : null,
-              ),
-            ),
+          contentPadding: const EdgeInsets.only(left: 20, right: 8),
+          horizontalTitleGap: 8,
+          minLeadingWidth: 28,
+          leading: EpisodeNumber(number: i + 1, isCurrent: isCurrent),
+          title: Text(
+            e.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style:
+                isCurrent ? const TextStyle(fontWeight: FontWeight.w700) : null,
           ),
-          title: Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-          subtitle: Text(_subtitle(context.l10n, e)),
+          subtitle: Text(
+            _subtitle(context.l10n, e),
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          ),
           trailing: _trailing(context, e),
           onTap: () => _play(context, i),
         );
@@ -97,16 +100,23 @@ class _EpisodeListState extends ConsumerState<EpisodeList> {
     final controller = ref.read(libraryControllerProvider.notifier);
     // 视频走转码流，没有可离线的文件；本机文件本来就在手机上——都不给下载入口
     if (e.mediaKind == MediaKind.video || e.isLocal) {
-      return Icon(
-        e.isLocal ? Icons.smartphone_outlined : Icons.ondemand_video_outlined,
-        size: 20,
-        color: Theme.of(context).hintColor,
+      return Padding(
+        // 与可点的下载图标同一条中线
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Icon(
+          e.isLocal ? Icons.smartphone_outlined : Icons.ondemand_video_outlined,
+          size: 20,
+          color: Theme.of(context).hintColor,
+        ),
       );
     }
     switch (e.cacheState) {
       case CacheState.cached:
         return IconButton(
-          icon: const Icon(Icons.offline_pin, color: Colors.green),
+          icon: Icon(
+            Icons.offline_pin,
+            color: Theme.of(context).colorScheme.primary,
+          ),
           tooltip: l.detailCachedTooltip,
           onPressed: null,
         );

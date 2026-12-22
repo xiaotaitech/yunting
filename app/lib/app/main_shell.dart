@@ -48,7 +48,12 @@ class _MainShellState extends ConsumerState<MainShell> {
         key: shellScaffoldKey,
         drawer: const HistoryDrawer(),
         drawerEnableOpenDragGesture: widget.atRoot,
-        body: SafeArea(bottom: false, child: widget.child),
+        body: SafeArea(
+          // 顶部留给各页的 AppBar：染色的页头要一直铺到状态栏后面
+          top: false,
+          bottom: false,
+          child: widget.child,
+        ),
         bottomNavigationBar: const MiniPlayer(),
       );
 }

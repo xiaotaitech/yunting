@@ -104,19 +104,21 @@ class PlayerActions extends ConsumerWidget {
     final title = context.l10n.playerSpeedTitle;
     final picked = await showModalBottomSheet<double>(
       context: context,
-      // 9 个速度档在小屏上撑得下底部弹窗（实测 540x1140 溢出 153px），
-      // 必须可滚动 + 限高，否则底部选项直接被切掉、够不着。
+      // 大字号下格子会变高，允许超过默认的半屏上限
       isScrollControlled: true,
       builder: (ctx) => SheetShell(
         title: title,
         children: [
-          for (final s in _speeds)
-            ListTile(
-              title: Text(formatSpeed(s)),
-              trailing:
-                  (s - current).abs() < 0.01 ? const Icon(Icons.check) : null,
-              onTap: () => Navigator.pop(ctx, s),
-            ),
+          ChoiceGrid(
+            children: [
+              for (final s in _speeds)
+                SheetChoice(
+                  label: formatSpeed(s),
+                  selected: (s - current).abs() < 0.01,
+                  onTap: () => Navigator.pop(ctx, s),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -135,29 +137,37 @@ class PlayerActions extends ConsumerWidget {
       builder: (ctx) => SheetShell(
         title: l.playerSleepTitle,
         children: [
-          for (final minutes in [10, 20, 30, 45, 60, 90])
-            ListTile(
-              title: Text(l.playerSleepMinutes(minutes)),
-              onTap: () {
-                timer.startDuration(Duration(minutes: minutes));
-                Navigator.pop(ctx);
-              },
-            ),
-          ListTile(
-            title: Text(l.playerSleepEndOfEpisode(l.unit(kind))),
+          ChoiceGrid(
+            children: [
+              for (final minutes in [10, 20, 30, 45, 60, 90])
+                SheetChoice(
+                  label: l.playerSleepMinutes(minutes),
+                  onTap: () {
+                    timer.startDuration(Duration(minutes: minutes));
+                    Navigator.pop(ctx);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: ChoiceGrid.gap),
+          SheetChoice(
+            label: l.playerSleepEndOfEpisode(l.unit(kind)),
+            selected: timer.state.mode == SleepTimerMode.endOfChapter,
             onTap: () {
               timer.startEndOfChapter();
               Navigator.pop(ctx);
             },
           ),
           if (timer.state.isActive)
-            ListTile(
-              leading: const Icon(Icons.close),
-              title: Text(l.playerSleepCancel),
-              onTap: () {
-                timer.cancel();
-                Navigator.pop(ctx);
-              },
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: TextButton(
+                onPressed: () {
+                  timer.cancel();
+                  Navigator.pop(ctx);
+                },
+                child: Text(l.playerSleepCancel),
+              ),
             ),
         ],
       ),

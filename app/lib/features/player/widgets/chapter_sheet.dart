@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:yun_audiobook/domain/entities.dart';
 import 'package:yun_audiobook/features/common/error_text.dart';
+import 'package:yun_audiobook/features/library/widgets/episode_number.dart';
+import 'package:yun_audiobook/features/player/widgets/sheet_shell.dart';
 import 'package:yun_audiobook/l10n/l10n.dart';
 
 /// 播放页的章节列表弹窗。
@@ -57,15 +59,11 @@ class _ChapterSheetState extends State<ChapterSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                l.playerEpisodesTitle(
-                  widget.kind.name,
-                  widget.episodes.length,
-                  l.unit(widget.kind),
-                ),
-                style: const TextStyle(fontWeight: FontWeight.bold),
+            SheetTitle(
+              l.playerEpisodesTitle(
+                widget.kind.name,
+                widget.episodes.length,
+                l.unit(widget.kind),
               ),
             ),
             Flexible(
@@ -103,23 +101,15 @@ class _EpisodeTile extends StatelessWidget {
     final theme = Theme.of(context);
     return ListTile(
       // 序号样式与书籍详情页的章节列表一致，两处观感不能打架
-      leading: CircleAvatar(
-        radius: 14,
-        backgroundColor: isCurrent
-            ? theme.colorScheme.primary
-            : theme.colorScheme.surfaceContainerHighest,
-        child: Text(
-          '${index + 1}',
-          style: TextStyle(
-            fontSize: 11,
-            color: isCurrent ? theme.colorScheme.onPrimary : null,
-          ),
-        ),
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      horizontalTitleGap: 8,
+      minLeadingWidth: 28,
+      leading: EpisodeNumber(number: index + 1, isCurrent: isCurrent),
       title: Text(
         episode.title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        style: isCurrent ? const TextStyle(fontWeight: FontWeight.w700) : null,
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -130,7 +120,7 @@ class _EpisodeTile extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 4),
               child: Icon(
-                Icons.volume_up,
+                Icons.graphic_eq,
                 size: 18,
                 color: theme.colorScheme.primary,
               ),

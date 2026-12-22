@@ -1,86 +1,86 @@
 import 'package:flutter/material.dart';
 
-/// 主题（local-first-drawer-ui）：参考 Claude App 的克制风格——
-/// 暖色米白底、陶土橙强调色、无阴影的描边卡片、衬线标题。
+/// 主题（cover-led-redesign）：界面自身只有黑白灰，操作控件用墨色；
+/// 颜色只来自书——播放页、详情页头部、底部播放条由 BookTheme 局部染色。
 ///
-/// 不打包字体（安装包离 jsDelivr 20MiB 上限只剩约 1.6MiB）：
-/// 标题用系统的 serif 族，Android 上中文落到思源宋体。
+/// 不打包字体（安装包要留在 jsDelivr 的 20MB 上限内）。界面文字一律系统无衬线，
+/// 系统衬线体只用在没有封面的书的排版书封上（CoverJacket）：衬线就等于「书」。
 abstract final class AppTheme {
-  static ThemeData light() => _build(
-        ColorScheme.fromSeed(
-          seedColor: const Color(0xFFC96442),
-        ).copyWith(
-          primary: const Color(0xFFC96442),
-          onPrimary: Colors.white,
-          primaryContainer: const Color(0xFFF5DDD2),
-          onPrimaryContainer: const Color(0xFF5A2A18),
-          secondaryContainer: const Color(0xFFECE6DA),
-          onSecondaryContainer: const Color(0xFF2E2A25),
-          surface: const Color(0xFFFAF9F5),
-          onSurface: const Color(0xFF1F1E1D),
-          onSurfaceVariant: const Color(0xFF6B6A65),
+  static ThemeData light() => from(
+        const ColorScheme.light(
+          primary: Color(0xFF1C1C1C),
+          primaryContainer: Color(0xFFE6E6E6),
+          onPrimaryContainer: Color(0xFF1C1C1C),
+          secondaryContainer: Color(0xFFEDEDED),
+          onSecondaryContainer: Color(0xFF1C1C1C),
+          error: Color(0xFFB3261E),
+          onSurface: Color(0xFF1C1C1C),
+          onSurfaceVariant: Color(0xFF6A6A6A),
           surfaceContainerLowest: Colors.white,
-          surfaceContainerLow: const Color(0xFFF4F2EB),
-          surfaceContainer: const Color(0xFFEFECE4),
-          surfaceContainerHigh: const Color(0xFFE9E5DB),
-          surfaceContainerHighest: const Color(0xFFE2DED2),
-          outline: const Color(0xFFB4B0A5),
-          outlineVariant: const Color(0xFFE3DFD5),
+          surfaceContainerLow: Color(0xFFF7F7F7),
+          surfaceContainer: Color(0xFFF2F2F2),
+          surfaceContainerHigh: Color(0xFFEDEDED),
+          surfaceContainerHighest: Color(0xFFE2E2E2),
+          outline: Color(0xFFA8A8A8),
+          outlineVariant: Color(0xFFE6E6E6),
         ),
-        card: Colors.white,
       );
 
-  static ThemeData dark() => _build(
-        ColorScheme.fromSeed(
-          seedColor: const Color(0xFFD97757),
-          brightness: Brightness.dark,
-        ).copyWith(
-          primary: const Color(0xFFD97757),
-          onPrimary: const Color(0xFF2B1409),
-          primaryContainer: const Color(0xFF5A2C1C),
-          onPrimaryContainer: const Color(0xFFF6D6C8),
-          secondaryContainer: const Color(0xFF3B3934),
-          onSecondaryContainer: const Color(0xFFEDE9DF),
-          surface: const Color(0xFF262624),
-          onSurface: const Color(0xFFEEECE6),
-          onSurfaceVariant: const Color(0xFFA8A59C),
-          surfaceContainerLowest: const Color(0xFF1F1E1D),
-          surfaceContainerLow: const Color(0xFF2B2A27),
-          surfaceContainer: const Color(0xFF30302E),
-          surfaceContainerHigh: const Color(0xFF393936),
-          surfaceContainerHighest: const Color(0xFF42413D),
-          outline: const Color(0xFF6E6C66),
-          outlineVariant: const Color(0xFF3E3D39),
+  static ThemeData dark() => from(
+        const ColorScheme.dark(
+          primary: Color(0xFFEDEDED),
+          onPrimary: Color(0xFF181818),
+          primaryContainer: Color(0xFF3A3A3A),
+          onPrimaryContainer: Color(0xFFEDEDED),
+          secondaryContainer: Color(0xFF303030),
+          onSecondaryContainer: Color(0xFFEDEDED),
+          error: Color(0xFFF2B8B5),
+          onError: Color(0xFF601410),
+          surface: Color(0xFF181818),
+          onSurface: Color(0xFFEDEDED),
+          onSurfaceVariant: Color(0xFFA6A6A6),
+          surfaceContainerLowest: Color(0xFF121212),
+          surfaceContainerLow: Color(0xFF1F1F1F),
+          surfaceContainer: Color(0xFF242424),
+          surfaceContainerHigh: Color(0xFF2B2B2B),
+          surfaceContainerHighest: Color(0xFF383838),
+          outline: Color(0xFF6E6E6E),
+          outlineVariant: Color(0xFF303030),
         ),
-        card: const Color(0xFF30302E),
       );
 
-  static ThemeData _build(ColorScheme scheme, {required Color card}) {
+  /// 由一套配色生成完整主题。BookTheme 用它把书的色调变成局部主题。
+  static ThemeData from(ColorScheme scheme) {
     final base = ThemeData(colorScheme: scheme, useMaterial3: true);
     final text = base.textTheme;
-    TextStyle? serif(TextStyle? s) =>
-        s?.copyWith(fontFamily: 'serif', fontWeight: FontWeight.w600);
     final rounded12 = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
     );
 
     return base.copyWith(
       scaffoldBackgroundColor: scheme.surface,
+      hintColor: scheme.onSurfaceVariant,
       textTheme: text.copyWith(
-        headlineSmall: serif(text.headlineSmall),
-        titleLarge: serif(text.titleLarge),
+        headlineSmall: text.headlineSmall
+            ?.copyWith(fontWeight: FontWeight.w700, height: 1.25),
+        titleLarge:
+            text.titleLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        centerTitle: true,
-        titleTextStyle: serif(text.titleLarge)
-            ?.copyWith(fontSize: 19, color: scheme.onSurface),
+        centerTitle: false,
+        titleSpacing: 4,
+        titleTextStyle: text.titleLarge?.copyWith(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
       ),
       cardTheme: CardThemeData(
-        color: card,
+        color: scheme.surfaceContainerLow,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
@@ -89,7 +89,7 @@ abstract final class AppTheme {
         ),
       ),
       drawerTheme: DrawerThemeData(
-        backgroundColor: scheme.surfaceContainerLow,
+        backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
         width: 308,
         shape: const RoundedRectangleBorder(),

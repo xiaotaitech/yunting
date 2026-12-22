@@ -24,7 +24,7 @@ class TransportControls extends ConsumerWidget {
         snap.engine.state == EngineState.loading ||
         snap.engine.state == EngineState.buffering;
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
           iconSize: 32,
@@ -41,22 +41,22 @@ class TransportControls extends ConsumerWidget {
         // 加载、缓冲时不再把播放键换成转圈：原来那几秒里按不了暂停，
         // 按钮还会忽隐忽现。现在按钮一直在，外面套一圈进度表示在加载。
         SizedBox(
-          width: 72,
-          height: 72,
+          width: 84,
+          height: 84,
           child: Stack(
             alignment: Alignment.center,
             children: [
               if (loading)
                 const SizedBox(
-                  width: 72,
-                  height: 72,
+                  width: 82,
+                  height: 82,
                   child: CircularProgressIndicator(strokeWidth: 3),
                 ),
               SizedBox(
-                width: 62,
-                height: 62,
+                width: 72,
+                height: 72,
                 child: IconButton.filled(
-                  iconSize: 40,
+                  iconSize: 42,
                   tooltip: playing ? l.playerPause : l.playerPlay,
                   icon: Icon(playing ? Icons.pause : Icons.play_arrow),
                   onPressed: () {

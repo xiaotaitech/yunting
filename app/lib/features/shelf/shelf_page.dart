@@ -12,7 +12,7 @@ import 'package:yun_audiobook/features/common/error_text.dart';
 import 'package:yun_audiobook/features/library/library_controller.dart';
 import 'package:yun_audiobook/features/shelf/widgets/empty_shelf.dart';
 import 'package:yun_audiobook/features/shelf/widgets/shelf_error_view.dart';
-import 'package:yun_audiobook/features/shelf/widgets/shelf_tile.dart';
+import 'package:yun_audiobook/features/shelf/widgets/shelf_grid.dart';
 import 'package:yun_audiobook/l10n/l10n.dart';
 
 /// 书架（library-catalog 规格「书架管理」）。
@@ -167,7 +167,13 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
                   icon: const Icon(Icons.menu_rounded),
                   onPressed: () => shellScaffoldKey.currentState?.openDrawer(),
                 ),
-                title: Text(l.navShelf),
+                title: Text(
+                  l.navShelf,
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineSmall
+                      ?.copyWith(fontSize: 26),
+                ),
                 actions: [
                   if (list.isNotEmpty)
                     IconButton(
@@ -177,7 +183,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
                     ),
                   IconButton(
                     tooltip: l.shelfAdd,
-                    icon: const Icon(Icons.add_circle_outline),
+                    icon: const Icon(Icons.add),
                     onPressed: () => context.push(Routes.addSeries),
                   ),
                 ],
@@ -211,21 +217,12 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
                   // 下拉 = 去网盘看看有没有新内容。等检查完再收起转圈，
                   // 不然圈一闪就没了，看不出刷没刷
                   onRefresh: () => _checkUpdates(manual: true),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    children: [
-                      for (final series in list)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: ShelfTile(
-                            series: series,
-                            selecting: _managing,
-                            selected: _selected.contains(series.id),
-                            onToggle: () => _toggle(series.id),
-                            onLongPress: () => _enter(series.id),
-                          ),
-                        ),
-                    ],
+                  child: ShelfGrid(
+                    shelf: list,
+                    selecting: _managing,
+                    selected: _selected,
+                    onToggle: _toggle,
+                    onLongPress: _enter,
                   ),
                 ),
         ),

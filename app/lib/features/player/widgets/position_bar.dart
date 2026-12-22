@@ -13,7 +13,10 @@ import 'package:yun_audiobook/playback/playback_session.dart';
 /// 准备新章期间播放器里还是上一段音频，这时显示新章的续播点和库里记的时长，
 /// 并禁止拖动（这些规则都已封装在 PlaybackSnapshot 的 position / duration 里）。
 class PositionBar extends ConsumerStatefulWidget {
-  const PositionBar({super.key});
+  const PositionBar({super.key, this.center});
+
+  /// 起止时间之间的内容（第几章）。
+  final Widget? center;
 
   @override
   ConsumerState<PositionBar> createState() => _PositionBarState();
@@ -48,7 +51,13 @@ class _PositionBarState extends ConsumerState<PositionBar> {
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             trackHeight: 4,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+            thumbShape: const RoundSliderThumbShape(
+              enabledThumbRadius: 7,
+              elevation: 0,
+              pressedElevation: 0,
+            ),
+            // 轨道与上下文字的左缘对齐
+            padding: const EdgeInsets.symmetric(vertical: 14),
             overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
             inactiveTrackColor: theme.colorScheme.surfaceContainerHighest,
           ),
@@ -67,19 +76,16 @@ class _PositionBarState extends ConsumerState<PositionBar> {
                 : null,
           ),
         ),
-        Padding(
-          // 与 Slider 自带的左右内边距对齐，免得时间比轨道更靠外
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(formatDuration(position), style: timeStyle),
-              Text(
-                max == 0 ? '--:--' : formatDuration(duration),
-                style: timeStyle,
-              ),
-            ],
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(formatDuration(position), style: timeStyle),
+            if (widget.center case final center?) center,
+            Text(
+              max == 0 ? '--:--' : formatDuration(duration),
+              style: timeStyle,
+            ),
+          ],
         ),
       ],
     );

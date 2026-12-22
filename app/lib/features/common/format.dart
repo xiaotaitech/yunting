@@ -1,6 +1,7 @@
 /// 展示层的格式化辅助。带文字的都从 [AppLocalizations] 取。
 library;
 
+import 'package:yun_audiobook/domain/entities.dart';
 import 'package:yun_audiobook/l10n/l10n.dart';
 
 String formatDuration(Duration d) {
@@ -35,6 +36,14 @@ String formatHistoryDay(AppLocalizations l, DateTime at, {DateTime? now}) {
   if (diff == 1) return l.dayYesterday;
   if (at.year == ref.year) return l.dayThisYear(_two(at.month), _two(at.day));
   return l.dayOtherYear(at.year, _two(at.month), _two(at.day));
+}
+
+/// 全书剩余时间。是估算，所以不精确到秒。
+String formatLeft(AppLocalizations l, SeriesKind kind, Duration left) {
+  final minutes = (left.inSeconds / 60).round();
+  if (minutes < 1) return l.playerLeftSoon;
+  if (minutes < 60) return l.playerLeftMinutes(kind.name, minutes);
+  return l.playerLeftHours(kind.name, minutes ~/ 60, minutes % 60);
 }
 
 String formatClock(DateTime at) => '${_two(at.hour)}:${_two(at.minute)}';

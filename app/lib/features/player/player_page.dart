@@ -8,9 +8,13 @@ import 'package:yun_audiobook/app/providers.dart';
 import 'package:yun_audiobook/app/routes.dart';
 import 'package:yun_audiobook/core/errors.dart';
 import 'package:yun_audiobook/domain/entities.dart';
+import 'package:yun_audiobook/domain/listening_progress.dart';
 import 'package:yun_audiobook/features/common/error_text.dart';
+import 'package:yun_audiobook/features/common/format.dart';
+import 'package:yun_audiobook/features/common/widgets/book_theme.dart';
 import 'package:yun_audiobook/features/common/widgets/series_cover.dart';
 import 'package:yun_audiobook/features/library/library_controller.dart';
+import 'package:yun_audiobook/features/player/widgets/mini_player.dart';
 import 'package:yun_audiobook/features/player/widgets/player_actions.dart';
 import 'package:yun_audiobook/features/player/widgets/position_bar.dart';
 import 'package:yun_audiobook/features/player/widgets/transport_controls.dart';
@@ -120,11 +124,14 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         body: Center(child: Text(context.l10n.playerNothingPlaying)),
       );
     }
-    return _PlayerBody(
+    return BookTheme(
       series: series,
-      episode: episode,
-      index: index,
-      count: count,
+      child: _PlayerBody(
+        series: series,
+        episode: episode,
+        index: index,
+        count: count,
+      ),
     );
   }
 }
@@ -146,86 +153,178 @@ class _PlayerBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l = context.l10n;
+    final muted = theme.textTheme.bodyMedium
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final small = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Scaffold(
       appBar: AppBar(
-        title: Text(series.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-        child: Column(
-          children: [
-            // 封面撑到可用宽度的六成多。原来固定 200px 吊在一大片空白正中，
-            // 上下留白远大于内容本身，整屏没有重心。上限 300 防止在平板或
-            // 横屏上糊成一整块。
-            Expanded(
-              child: Center(
-                // 课程条目显示画面（可全屏）；有声书显示封面
-                child: episode.mediaKind == MediaKind.video
-                    ? const VideoSurface()
-                    : LayoutBuilder(
-                        builder: (context, box) {
-                          final side = math.min<double>(
-                            math.min<double>(
-                              box.maxWidth * 0.64,
-                              box.maxHeight,
-                            ),
-                            300,
-                          );
-                          return SeriesCover(
-                            title: series.title,
-                            coverFsId: series.coverFsId,
-                            localPath: series.coverLocalPath,
-                            width: side,
-                            height: side,
-                            radius: 18,
-                          );
-                        },
-                      ),
-              ),
-            ),
-            Text(
-              episode.title,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  l.episodeOfTotal(index + 1, count, l.unit(series.kind)),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.hintColor),
-                ),
-                // 「已离线」原来只是句灰色小字，混在章节计数里根本看不见。
-                // 它是「这章断网也能听」的承诺，值得一个标识。
-                if (episode.isCached) ...[
-                  const SizedBox(width: 8),
-                  Icon(
-                    Icons.offline_pin,
-                    size: 14,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    l.playerOffline,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: theme.colorScheme.primary),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 16),
-            const PositionBar(),
-            const SizedBox(height: 8),
-            const TransportControls(),
-            const SizedBox(height: 16),
-            PlayerActions(kind: series.kind),
-          ],
+        // 整页是从底部升上来的，收起用向下的箭头
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          icon: const Icon(Icons.keyboard_arrow_down, size: 30),
+          onPressed: () => Navigator.of(context).maybePop(),
         ),
       ),
+      body: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(28, 0, 28, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Center(
+                  // 课程条目显示画面（可全屏）；有声书显示封面
+                  child: episode.mediaKind == MediaKind.video
+                      ? const VideoSurface()
+                      : _PlayerCover(series: series),
+                ),
+              ),
+              const SizedBox(height: 28),
+              Text(
+                episode.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      series.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: muted,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _SeriesLeft(kind: series.kind, style: muted),
+                ],
+              ),
+              const SizedBox(height: 16),
+              PositionBar(
+                center: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l.episodeOfTotal(index + 1, count, l.unit(series.kind)),
+                      style: small,
+                    ),
+                    // 「已离线」是「这章断网也能听」的承诺，值得一个标识
+                    if (episode.isCached) ...[
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.offline_pin,
+                        size: 14,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(l.playerOffline, style: small),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              const TransportControls(),
+              const SizedBox(height: 16),
+              PlayerActions(kind: series.kind),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 放大的封面：按原图比例放到最大，不裁切；没有封面的书是整张书封。
+class _PlayerCover extends ConsumerWidget {
+  const _PlayerCover({required this.series});
+
+  final Series series;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final look = ref
+        .watch(
+          coverLookProvider(
+            title: series.title,
+            fsId: series.coverFsId,
+            localPath: series.coverLocalPath,
+          ),
+        )
+        .value;
+    // 个别封面是极端的长条，限一下免得缩成一根
+    final ratio = (look?.aspectRatio ?? jacketAspectRatio).clamp(0.6, 1.6);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = [
+          box.maxWidth,
+          box.maxHeight * ratio,
+          // 平板与横屏上不无限放大
+          360.0 * (ratio < 1 ? ratio * 1.2 : 1),
+        ].reduce(math.min);
+        final cover = SeriesCover(
+          title: series.title,
+          coverFsId: series.coverFsId,
+          localPath: series.coverLocalPath,
+          width: width,
+          height: width / ratio,
+          radius: 8,
+        );
+        return Hero(
+          tag: nowPlayingCoverTag,
+          // 播放条上的小封面只印首字。飞行途中统一用大封面缩放，不会中途变样
+          flightShuttleBuilder: (_, __, ___, ____, _____) =>
+              FittedBox(fit: BoxFit.cover, child: cover),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x38000000),
+                  blurRadius: 28,
+                  offset: Offset(0, 12),
+                ),
+              ],
+            ),
+            child: cover,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// 全书大约还剩多久，按当前倍速。只精确到分钟，所以也只在分钟变了时重建。
+class _SeriesLeft extends ConsumerWidget {
+  const _SeriesLeft({required this.kind, required this.style});
+
+  final SeriesKind kind;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final text = ref.watch(
+      playbackProvider.select((a) {
+        final s = a.value;
+        if (s == null) return null;
+        final left = remainingInSeries(
+          s.episodes,
+          index: s.index,
+          position: s.position,
+          speed: s.engine.speed,
+        );
+        return left == null ? null : formatLeft(l, kind, left);
+      }),
+    );
+    return Text(
+      text ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
     );
   }
 }

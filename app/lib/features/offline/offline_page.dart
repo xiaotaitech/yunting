@@ -218,7 +218,6 @@ class _CachedSeriesTile extends ConsumerWidget {
         localPath: series.coverLocalPath,
         width: 40,
         height: 54,
-        radius: 6,
       ),
       title: Text(series.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(formatBytes(bytes)),
