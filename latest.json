@@ -1,0 +1,10 @@
+{
+  "version": "0.8.0",
+  "notes": "## 云听书 0.8.0\n\n- 全新外观：界面改为黑白灰，播放页、书籍详情和底部播放条的颜色跟着当前这本书的封面走\n- 书架改为三列封面；没有封面的书会用书名排成一张书封\n- 书架上的进度按实际听了多少计算，刚开始听不会再显示 20%；没听过的书不显示进度条\n- 书籍详情新增「继续收听」按钮，从上次的断点接着听；书架上每本书的播放键去掉了，续听也可以点底部播放条\n- 播放页显示全书大约还剩多久，按当前倍速折算\n- 播放速度和睡眠定时的选项一屏就能看全\n\n下载 yunting.apk 安装；已安装的用户可在「我的 → 检查更新」直接更新。\n",
+  "page": "https://github.com/xiaotaitech/yunting/releases/tag/v0.8.0",
+  "apk": [
+    "https://cdn.jsdelivr.net/gh/xiaotaitech/yunting@3603774855db7fb56198295555b1e214ed5841e7/yunting.apk",
+    "https://fastly.jsdelivr.net/gh/xiaotaitech/yunting@3603774855db7fb56198295555b1e214ed5841e7/yunting.apk",
+    "https://github.com/xiaotaitech/yunting/releases/download/v0.8.0/yunting.apk"
+  ]
+}
