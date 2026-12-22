@@ -84,11 +84,15 @@ TBD - created by archiving change add-netdisk-audiobook-mvp. Update Purpose afte
 - **THEN** 用户填写的值 MUST 覆盖自动识别结果，且后续刷新章节不会将其重置
 
 ### Requirement: 书架管理
-系统 SHALL 提供书架视图，展示已认领书籍及其收听进度，并支持移除与排序。
+系统 SHALL 以封面网格展示已认领书籍及其收听进度（宽 360–430dp 的手机为三列），并支持移除与排序。进度 SHALL 按已听章节的体量加上当前章内位置计算，MUST NOT 按章节序号计算；没听过的书 MUST NOT 显示进度条。
 
 #### Scenario: 书架展示进度
 - **WHEN** 用户打开书架
-- **THEN** 每本书显示封面、书名、以及「已听至第 N 章」的进度信息
+- **THEN** 每本书显示封面、书名（最多两行）；听过的书另显示进度条与「第 N / 共 M 章」
+
+#### Scenario: 刚开始听
+- **WHEN** 用户刚开始播放一本 5 章的书的第 1 章
+- **THEN** 书架上这本书的进度接近 0，而不是 20%
 
 #### Scenario: 移除书籍
 - **WHEN** 用户将某本书移出书架并确认

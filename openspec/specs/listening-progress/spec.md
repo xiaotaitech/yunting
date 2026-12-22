@@ -14,8 +14,8 @@ TBD - created by archiving change add-netdisk-audiobook-mvp. Update Purpose afte
 - **WHEN** 用户正在播放
 - **THEN** 系统按节流频率持久化播放位置，应用被系统强制结束后进度丢失 MUST NOT 超过节流间隔
 
-#### Scenario: 书架继续收听
-- **WHEN** 用户在书架点击「继续收听」
+#### Scenario: 详情页继续收听
+- **WHEN** 用户在书籍详情页点击「继续收听」
 - **THEN** 系统直接从该书断点开始播放，无需用户手动选章
 
 #### Scenario: 已听完的书重新播放
